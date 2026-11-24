@@ -1,0 +1,13 @@
+CampusBoot - Part E: Reflection Questions
+
+1. What would happen to your framework if you forgot @Retention(RetentionPolicy.RUNTIME)? Why?
+
+Without @Retention(RUNTIME), an annotation gets the default retention policy, CLASS. This means it is stored in the .class file but is not kept in memory when the program runs. Reflection methods such as isAnnotationPresent() and getAnnotation() would then return false/null for every annotation. The framework would find no @Component, @Value, @Range or @Route, so it would not register any bean, inject any value, report any violation, or route any request (every path would give "404 Not Found").
+
+2. Map each CampusBoot annotation to its Spring Boot equivalent and name one thing real Spring does that your mini-framework does not.
+
+@Component maps to Spring's @Component (or @Service/@Repository); @Value maps to Spring's @Value (for example @Value("${app.name}")); @Range maps to the Bean Validation annotations @Min/@Max (or @Range from Hibernate Validator); and @Route maps to @GetMapping/@RequestMapping. Real Spring also does dependency injection: it automatically injects one bean into another with @Autowired or constructor injection and resolves the dependency graph. Our container only creates independent beans using a no-arg constructor. (Spring also handles real HTTP requests, bean scopes, AOP proxies and so on.)
+
+3. Why is setAccessible(true) both powerful and risky?
+
+It is powerful because it lets reflection read and write private fields and call private methods. This is exactly what lets a framework inject values into private fields without needing setters, and it is how Spring and similar tools work behind the scenes. It is risky because it breaks encapsulation: code can bypass access rules, change internal state without validation, and depend on private implementation details that may change later. It can also cause security problems, and in newer Java versions (module system, Java 9+) it may throw an InaccessibleObjectException for restricted classes.
